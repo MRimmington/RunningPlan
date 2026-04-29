@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16-Week 5K Plan</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent-dim: #1e3a6e;
+    --green: #3ecf8e;
+    --green-dim: #133d2b;
+    --amber: #f5a623;
+    --amber-dim: #3d2a0a;
+    --red: #f76f6f;
+    --text: #e8eaf0;
+    --text-muted: #7a80a0;
+    --text-dim: #4a5070;
+    --radius: 10px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-left h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-left .sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    max-width: 360px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .header-right {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    padding: 7px 16px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  /* ── Sidebar ── */
+  nav {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+
+  .phase-group { margin-bottom: 4px; }
+
+  .phase-header {
+    padding: 8px 18px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    user-select: none;
+  }
+
+  .week-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 18px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+    position: relative;
+  }
+  .week-btn:hover { background: var(--surface2); color: var(--text); }
+  .week-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .week-btn.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .week-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+  }
+  .dot-empty { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+  .dot-partial { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber); }
+  .dot-done { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+  .dot-recovery { background: var(--accent-dim); border: 1px solid var(--accent); }
+
+  /* ── Main ── */
+  main {
+    overflow-y: auto;
+    padding: 28px;
+  }
+
+  /* ── Week View ── */
+  .week-view { display: none; }
+  .week-view.visible { display: block; }
+
+  .week-header {
+    margin-bottom: 24px;
+  }
+  .week-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .week-phase-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .tag-phase1 { background: #1e3464; color: #7aabf7; }
+  .tag-phase2 { background: #1e3d2a; color: #5ddba0; }
+  .tag-phase3 { background: #3d2a0a; color: #f5b843; }
+  .tag-phase4 { background: #3d1414; color: #f79090; }
+  .tag-recovery { background: #2a2a3d; color: #9090d0; }
+
+  .week-desc {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .week-volume {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── Workout Cards ── */
+  .workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .workout-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .workout-card.completed {
+    border-color: var(--green);
+    background: linear-gradient(135deg, var(--surface), #0d2a1e);
+  }
+  .workout-card.completed .card-day { color: var(--green); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .card-day {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .complete-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .complete-btn:hover { border-color: var(--green); color: var(--green); }
+  .complete-btn.done {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .card-session {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .card-notes-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .card-completion-info {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .check-icon { color: var(--green); font-size: 14px; }
+
+  .card-log-preview {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    border-left: 3px solid var(--green);
+  }
+
+  .card-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .card-action-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .card-action-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* ── Milestone callout ── */
+  .milestone-box {
+    background: var(--amber-dim);
+    border: 1px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .milestone-icon { font-size: 18px; flex-shrink: 0; }
+  .milestone-text { font-size: 13px; color: #f5c670; }
+
+  /* ── Reference sections ── */
+  .ref-section { display: none; }
+  .ref-section.visible { display: block; }
+
+  .ref-header {
+    margin-bottom: 24px;
+  }
+  .ref-header h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .ref-header p { margin-top: 6px; color: var(--text-muted); font-size: 13px; }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .ref-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .ref-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .pace-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 10px;
+  }
+  .pace-row:last-child { border-bottom: none; }
+  .pace-name { font-weight: 600; }
+  .pace-value { color: var(--accent); font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; }
+  .pace-feel { color: var(--text-muted); font-size: 11px; text-align: right; max-width: 160px; }
+
+  .rule-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-num {
+    font-weight: 700;
+    color: var(--text);
+    margin-right: 6px;
+  }
+
+  .strength-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .strength-section h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .ex-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    align-items: start;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-name { font-weight: 600; color: var(--text); }
+  .ex-val { color: var(--text-muted); }
+  .ex-head {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-dim);
+    padding-bottom: 4px;
+  }
+
+  .milestones-list { display: grid; gap: 10px; }
+  .milestone-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .ms-week {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 52px;
+  }
+  .ms-target { color: var(--text-muted); }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .modal-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .modal-session-preview {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    border-left: 3px solid var(--accent);
+  }
+  .modal-date-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .modal-date-row label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .modal-date-row input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 13px;
+    flex: 1;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .modal-date-row input:focus { border-color: var(--accent); }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 14px;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--text-dim); }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .btn-cancel {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn-cancel:hover { background: var(--surface2); color: var(--text); }
+  .btn-save {
+    padding: 9px 20px;
+    border-radius: 7px;
+    border: none;
+    background: var(--green);
+    color: #0a2018;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.12s;
+  }
+  .btn-save:hover { opacity: 0.88; }
+  .btn-undo {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: 1px solid var(--red);
+    background: transparent;
+    color: var(--red);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin-right: auto;
+  }
+  .btn-undo:hover { background: rgba(247,111,111,0.1); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 16px; }
+    .workout-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>Sub-25 5K Training Plan</h1>
+      <div class="sub">16 weeks · Mon / Wed / Fri · Target: 24:45</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span id="progress-text">0 / 48 workouts completed</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="header-right">
+      <button class="tab-btn active" onclick="showTab('plan')">Plan</button>
+      <button class="tab-btn" onclick="showTab('reference')">Reference</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav id="sidebar"></nav>
+
+  <!-- Main content -->
+  <main id="main-content"></main>
+
+</div>
+
+<!-- Log Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Log Workout</div>
+    <div class="modal-subtitle" id="modal-subtitle"></div>
+    <div class="modal-session-preview" id="modal-session-preview"></div>
+    <div class="modal-date-row">
+      <label>Date completed</label>
+      <input type="date" id="modal-date">
+    </div>
+    <textarea id="modal-notes" placeholder="How did it go? Time, pace, how you felt, any aches, weather — whatever you want to record..."></textarea>
+    <div class="modal-footer">
+      <button class="btn-undo" id="btn-undo" onclick="undoComplete()" style="display:none">Undo Complete</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveLog()">Mark Complete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Plan Data ────────────────────────────────────────────────────────────────
+
+const PHASES = [
+  { id: 1, name: 'Phase 1', label: 'Rebuild Foundation', weeks: [1,2,3,4], volume: '32–60 min / week', focus: 'Walk/run intervals. Gentle impact reintroduction. Monitor rib healing and joint response.' },
+  { id: 2, name: 'Phase 2', label: 'Build Aerobic Base', weeks: [5,6,7,8], volume: '70–89 min / week', focus: 'Continuous running. Steady-pace session introduced in Week 6. Week 8 is a recovery week.' },
+  { id: 3, name: 'Phase 3', label: 'Build Speed & Volume', weeks: [9,10,11,12], volume: '75–105 min / week', focus: 'Tempo repeats introduced. Longer easy runs. Week 12 is a recovery week.' },
+  { id: 4, name: 'Phase 4', label: 'Race-Specific', weeks: [13,14,15,16], volume: '100–113 min / week', focus: '5K-pace intervals. Sharpening for goal pace. Week 16 is race week.' },
+];
+
+const WEEKS = {
+  1: {
+    title: 'Week 1', subtitle: 'First steps back',
+    phase: 1, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '4 × (3 min run / 2 min walk)', detail: 'Easy pace — ~20 min total incl. warm-up walk' },
+      { day: 'Wednesday', session: '4 × (3 min run / 2 min walk)', detail: 'Easy pace — same as Monday' },
+      { day: 'Friday', session: '5 × (3 min run / 2 min walk)', detail: 'Easy pace — ~25 min total' },
+    ]
+  },
+  2: {
+    title: 'Week 2', subtitle: 'Extending the run blocks',
+    phase: 1, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '4 × (4 min run / 2 min walk)', detail: 'Easy pace' },
+      { day: 'Wednesday', session: '4 × (4 min run / 2 min walk)', detail: 'Easy pace' },
+      { day: 'Friday', session: '5 × (4 min run / 2 min walk)', detail: 'Easy pace' },
+    ]
+  },
+  3: {
+    title: 'Week 3', subtitle: 'Longer intervals',
+    phase: 1, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '3 × (7 min run / 2 min walk)', detail: 'Easy pace' },
+      { day: 'Wednesday', session: '3 × (7 min run / 2 min walk)', detail: 'Easy pace' },
+      { day: 'Friday', session: '3 × (8 min run / 2 min walk)', detail: 'Easy pace' },
+    ]
+  },
+  4: {
+    title: 'Week 4', subtitle: 'First continuous run',
+    phase: 1, recovery: false,
+    milestone: 'Milestone: first proper run back. Target 20–25 min continuous easy running without joint discomfort.',
+    workouts: [
+      { day: 'Monday', session: '20 min continuous', detail: 'Easy pace — milestone: first proper run back' },
+      { day: 'Wednesday', session: '2 × (10 min run / 2 min walk)', detail: 'Easy pace' },
+      { day: 'Friday', session: '22–25 min continuous', detail: 'Easy pace — if joints unhappy, add one walk break' },
+    ]
+  },
+  5: {
+    title: 'Week 5', subtitle: 'Fully continuous',
+    phase: 2, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '25 min easy', detail: '' },
+      { day: 'Wednesday', session: '20 min easy', detail: '' },
+      { day: 'Friday', session: '28 min easy', detail: '' },
+    ]
+  },
+  6: {
+    title: 'Week 6', subtitle: 'First steady session',
+    phase: 2, recovery: false,
+    milestone: 'Milestone: first steady-pace session — 10 min at tempo should feel controlled.',
+    workouts: [
+      { day: 'Monday', session: '28 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 5 min steady + 5 min easy', detail: 'Steady = 8:15–8:45/km · first taste of harder effort' },
+      { day: 'Friday', session: '30 min easy', detail: '' },
+    ]
+  },
+  7: {
+    title: 'Week 7', subtitle: 'Extend the steady block',
+    phase: 2, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '30 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 5 min steady + 5 min easy', detail: '2 min easy jog recovery between reps' },
+      { day: 'Friday', session: '33 min easy', detail: '' },
+    ]
+  },
+  8: {
+    title: 'Week 8', subtitle: 'Recovery week',
+    phase: 2, recovery: true,
+    milestone: 'Recovery week. Steady sessions should feel manageable. Ribs fully settled.',
+    workouts: [
+      { day: 'Monday', session: '22 min easy', detail: 'Recovery week — lighter load' },
+      { day: 'Wednesday', session: '20 min easy', detail: 'Recovery week' },
+      { day: 'Friday', session: '25 min easy', detail: 'Recovery week' },
+    ]
+  },
+  9: {
+    title: 'Week 9', subtitle: 'First tempo repeats',
+    phase: 3, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '33 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 4 min tempo + 5 min easy', detail: '2 min easy jog recovery · tempo = 8:15–8:30/km' },
+      { day: 'Friday', session: '35 min easy', detail: '' },
+    ]
+  },
+  10: {
+    title: 'Week 10', subtitle: 'Longer tempo blocks',
+    phase: 3, recovery: false,
+    milestone: 'Milestone: tempo intervals at 8:15–8:30/km — first time at goal-adjacent pace.',
+    workouts: [
+      { day: 'Monday', session: '35 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 7 min tempo + 5 min easy', detail: '2 min jog recovery · tempo = 8:15–8:30/km' },
+      { day: 'Friday', session: '38 min easy', detail: '' },
+    ]
+  },
+  11: {
+    title: 'Week 11', subtitle: 'Peak volume week',
+    phase: 3, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '38 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 7 min tempo + 5 min easy', detail: 'Tempo = 8:15–8:30/km' },
+      { day: 'Friday', session: '40 min easy', detail: '' },
+    ]
+  },
+  12: {
+    title: 'Week 12', subtitle: 'Recovery week',
+    phase: 3, recovery: true,
+    milestone: 'Recovery week. Tempo work should feel controlled, not survival mode.',
+    workouts: [
+      { day: 'Monday', session: '25 min easy', detail: 'Recovery week' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 4 min tempo + 5 min easy', detail: 'Recovery week — lighter tempo load' },
+      { day: 'Friday', session: '25 min easy', detail: 'Recovery week' },
+    ]
+  },
+  13: {
+    title: 'Week 13', subtitle: 'First race-pace work',
+    phase: 4, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '38 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 4 × 3 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 8:00–8:15/km · first time at goal pace' },
+      { day: 'Friday', session: '38 min easy', detail: '' },
+    ]
+  },
+  14: {
+    title: 'Week 14', subtitle: 'Extending race-pace reps',
+    phase: 4, recovery: false,
+    milestone: 'Milestone: 5K-pace intervals — 5 min repeats at 8:00–8:15/km should be achievable.',
+    workouts: [
+      { day: 'Monday', session: '40 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 5 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 8:00–8:15/km' },
+      { day: 'Friday', session: '40 min easy', detail: '' },
+    ]
+  },
+  15: {
+    title: 'Week 15', subtitle: 'Sharpening',
+    phase: 4, recovery: false,
+    workouts: [
+      { day: 'Monday', session: '38 min easy', detail: '' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 8 min at 5K pace + 5 min easy', detail: '3 min jog recovery · 5K pace = 8:00–8:15/km' },
+      { day: 'Friday', session: '30 min easy — taper begins', detail: 'Reduce load, protect freshness' },
+    ]
+  },
+  16: {
+    title: 'Week 16', subtitle: 'Race Week',
+    phase: 4, recovery: true,
+    milestone: 'RACE WEEK — Target: 24:45 at 8:15/km or faster. You\'ve done the work.',
+    workouts: [
+      { day: 'Monday', session: '20 min easy + 4 × 30 sec at race pace', detail: 'Shake the legs out only' },
+      { day: 'Wednesday', session: '15 min very easy jog', detail: 'Stay loose, save the legs' },
+      { day: 'Friday / Saturday', session: '5K Race or Time Trial', detail: 'Target: 24:45 at 8:15/km or faster 🏁' },
+    ]
+  },
+};
+
+// ─── State ────────────────────────────────────────────────────────────────────
+
+const STORAGE_KEY = 'running_plan_v1';
+let logs = {};
+
+function loadLogs() {
+  try {
+    logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { logs = {}; }
+}
+
+function saveLogs() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+}
+
+function logKey(week, dayIndex) {
+  return `w${week}_d${dayIndex}`;
+}
+
+// ─── Modal State ──────────────────────────────────────────────────────────────
+
+let modalCtx = null;
+
+function openModal(week, dayIndex) {
+  const wk = WEEKS[week];
+  const wo = wk.workouts[dayIndex];
+  const key = logKey(week, dayIndex);
+  const existing = logs[key];
+
+  modalCtx = { week, dayIndex, key };
+
+  document.getElementById('modal-title').textContent = existing ? 'Edit Log' : 'Log Workout';
+  document.getElementById('modal-subtitle').textContent = `${wk.title} — ${wo.day}`;
+  document.getElementById('modal-session-preview').textContent = wo.session + (wo.detail ? '\n' + wo.detail : '');
+  document.getElementById('modal-notes').value = existing ? existing.notes : '';
+  document.getElementById('modal-date').value = existing ? existing.date : new Date().toISOString().slice(0,10);
+  document.getElementById('btn-undo').style.display = existing ? 'block' : 'none';
+  document.querySelector('.btn-save').textContent = existing ? 'Save Changes' : 'Mark Complete';
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-notes').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalCtx = null;
+}
+
+function saveLog() {
+  if (!modalCtx) return;
+  const notes = document.getElementById('modal-notes').value.trim();
+  const date = document.getElementById('modal-date').value;
+  logs[modalCtx.key] = { notes, date, completedAt: new Date().toISOString() };
+  saveLogs();
+  closeModal();
+  renderAll();
+}
+
+function undoComplete() {
+  if (!modalCtx) return;
+  delete logs[modalCtx.key];
+  saveLogs();
+  closeModal();
+  renderAll();
+}
+
+// ─── Rendering ────────────────────────────────────────────────────────────────
+
+let currentWeek = 1;
+let currentTab = 'plan';
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === tab));
+  renderMain();
+}
+
+function showWeek(week) {
+  currentWeek = week;
+  renderSidebar();
+  renderMain();
+}
+
+function getWeekStatus(week) {
+  const wk = WEEKS[week];
+  const total = wk.workouts.length;
+  const done = wk.workouts.filter((_, i) => logs[logKey(week, i)]).length;
+  if (done === 0) return 'empty';
+  if (done === total) return 'done';
+  return 'partial';
+}
+
+function getTotalProgress() {
+  let done = 0, total = 0;
+  for (let w = 1; w <= 16; w++) {
+    const wk = WEEKS[w];
+    total += wk.workouts.length;
+    done += wk.workouts.filter((_, i) => logs[logKey(w, i)]).length;
+  }
+  return { done, total };
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebar');
+  let html = '';
+  for (const ph of PHASES) {
+    html += `<div class="phase-group">
+      <div class="phase-header">Phase ${ph.id} — ${ph.label}</div>`;
+    for (const w of ph.weeks) {
+      const wk = WEEKS[w];
+      const status = getWeekStatus(w);
+      const dotClass = wk.recovery ? 'dot-recovery' : status === 'done' ? 'dot-done' : status === 'partial' ? 'dot-partial' : 'dot-empty';
+      const dotLabel = status === 'done' ? '✓' : w;
+      html += `<button class="week-btn ${currentWeek === w && currentTab === 'plan' ? 'active' : ''}" onclick="showWeek(${w})">
+        <span class="week-dot ${dotClass}">${dotLabel}</span>
+        ${wk.title}${wk.recovery ? ' <span style="font-size:10px;opacity:0.6">↓</span>' : ''}
+      </button>`;
+    }
+    html += '</div>';
+  }
+  nav.innerHTML = html;
+}
+
+function renderMain() {
+  const main = document.getElementById('main-content');
+  if (currentTab === 'plan') {
+    main.innerHTML = renderWeekHTML(currentWeek);
+  } else {
+    main.innerHTML = renderReferenceHTML();
+  }
+  updateProgress();
+}
+
+function renderWeekHTML(week) {
+  const wk = WEEKS[week];
+  const phaseTag = ['', 'tag-phase1', 'tag-phase2', 'tag-phase3', 'tag-phase4'][wk.phase];
+  const phaseLabel = PHASES[wk.phase - 1].label;
+  const ph = PHASES[wk.phase - 1];
+
+  let html = `<div class="week-view visible">
+    <div class="week-header">
+      <h2>${wk.title} — ${wk.subtitle}
+        <span class="week-phase-tag ${wk.recovery ? 'tag-recovery' : phaseTag}">${wk.recovery ? 'Recovery ↓' : phaseLabel}</span>
+      </h2>
+      <div class="week-desc">${ph.focus}</div>
+      <div class="week-volume">Weekly volume: ${ph.volume}</div>
+    </div>`;
+
+  if (wk.milestone) {
+    html += `<div class="milestone-box">
+      <div class="milestone-icon">${week === 16 ? '🏁' : '🎯'}</div>
+      <div class="milestone-text">${wk.milestone}</div>
+    </div>`;
+  }
+
+  html += '<div class="workout-grid">';
+  for (let i = 0; i < wk.workouts.length; i++) {
+    const wo = wk.workouts[i];
+    const key = logKey(week, i);
+    const entry = logs[key];
+    const done = !!entry;
+
+    html += `<div class="workout-card ${done ? 'completed' : ''}">
+      <div class="card-top">
+        <div class="card-day">${wo.day}</div>
+        <button class="complete-btn ${done ? 'done' : ''}" onclick="openModal(${week}, ${i})">
+          ${done ? '✓ Logged' : 'Log Run'}
+        </button>
+      </div>
+      <div class="card-session">${wo.session}</div>
+      ${wo.detail ? `<div class="card-notes-hint">${wo.detail}</div>` : ''}`;
+
+    if (done) {
+      html += `<div class="card-completion-info">
+        <span class="check-icon">✓</span>
+        Completed ${entry.date ? formatDate(entry.date) : ''}
+      </div>`;
+      if (entry.notes) {
+        html += `<div class="card-log-preview">${escapeHtml(entry.notes)}</div>`;
+      }
+      html += `<div class="card-actions">
+        <button class="card-action-btn" onclick="openModal(${week}, ${i})">Edit log</button>
+      </div>`;
+    }
+
+    html += '</div>';
+  }
+  html += '</div>';
+
+  // Week nav
+  html += `<div style="display:flex;gap:10px;margin-top:8px;">`;
+  if (week > 1) html += `<button class="tab-btn" onclick="showWeek(${week-1})">← Week ${week-1}</button>`;
+  if (week < 16) html += `<button class="tab-btn" onclick="showWeek(${week+1})" style="margin-left:auto">Week ${week+1} →</button>`;
+  html += '</div>';
+
+  html += '</div>';
+  return html;
+}
+
+function renderReferenceHTML() {
+  return `<div class="ref-section visible">
+    <div class="ref-header">
+      <h2>Reference</h2>
+      <p>Pacing guide, safety rules, strength programme, and milestones</p>
+    </div>
+
+    <div class="ref-grid">
+      <!-- Pacing -->
+      <div class="ref-card">
+        <h3>Pacing Guide</h3>
+        <div class="pace-row">
+          <div>
+            <div class="pace-name">Easy</div>
+            <div class="pace-feel">Conversational — full sentences comfortable</div>
+          </div>
+          <div class="pace-value">9:30–10:30/km</div>
+        </div>
+        <div class="pace-row">
+          <div>
+            <div class="pace-name">Tempo / Steady</div>
+            <div class="pace-feel">Hard but controlled — words, not sentences</div>
+          </div>
+          <div class="pace-value">8:15–8:45/km</div>
+        </div>
+        <div class="pace-row">
+          <div>
+            <div class="pace-name">5K Race Pace</div>
+            <div class="pace-feel">Hard but sustainable for 25 min</div>
+          </div>
+          <div class="pace-value">8:00–8:15/km</div>
+        </div>
+      </div>
+
+      <!-- Soccer rule -->
+      <div class="ref-card">
+        <h3>Soccer Scheduling</h3>
+        <div class="rule-item">After a hard match, treat the following day as mandatory rest — do not run the morning after.</div>
+        <div class="rule-item">If soccer falls mid-week, shuffle so the hardest run is at least 48 hours after.</div>
+        <div class="rule-item">On soccer days, skip the strength session — the match is sufficient load.</div>
+      </div>
+
+      <!-- Client profile -->
+      <div class="ref-card">
+        <h3>Your Profile</h3>
+        <div class="rule-item"><span class="rule-num">Goal</span>Sub-25 min 5K · target 24:45 at 8:15/km</div>
+        <div class="rule-item"><span class="rule-num">Background</span>Somewhat active — soccer 1×/week, daily cycling</div>
+        <div class="rule-item"><span class="rule-num">History</span>Best 5K: 22–23 min · no consistent running for 2–3 yrs</div>
+        <div class="rule-item"><span class="rule-num">Injuries</span>Knee, ankle, hip — watch carefully; cleared post-rib fracture</div>
+      </div>
+    </div>
+
+    <!-- Strength -->
+    <div class="strength-section">
+      <h3>Strength Programme — 2–3× per week (Tue / Thu / Sat)</h3>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Hip Strengthening</div>
+        <div class="ex-row">
+          <div class="ex-head">Exercise</div><div class="ex-head">Weeks 1–4</div><div class="ex-head">Weeks 5–16</div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-name">Clamshells</div><div class="ex-val">3 × 15 per side</div><div class="ex-val">3 × 20 with resistance band</div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-name">Glute bridges</div><div class="ex-val">3 × 12</div><div class="ex-val">3 × 10 single-leg</div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-name">Side-lying leg lifts</div><div class="ex-val">3 × 15 per side</div><div class="ex-val">3 × 15 with ankle weight (from Wk 8)</div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Ankle Stability</div>
+        <div class="ex-row">
+          <div class="ex-head">Exercise</div><div class="ex-head">Weeks 1–4</div><div class="ex-head">Weeks 5–16</div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-name">Single-leg stands</div><div class="ex-val">3 × 30 sec per side</div><div class="ex-val">3 × 30 sec eyes closed</div>
+        </div>
+        <div class="ex-row">
+          <div class="ex-name">Calf raises</div><div class="ex-val">3 × 15 both legs</div><div class="ex-val">3 × 12 single-leg</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Core (Rib Protection)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
+          <div class="ex-head">Exercise</div><div class="ex-head">Weeks 1–2</div><div class="ex-head">Weeks 3–8</div><div class="ex-head">Weeks 9–16</div>
+          <div class="ex-name">Planks</div><div class="ex-val">3 × 20 sec</div><div class="ex-val">3 × 30–45 sec</div><div class="ex-val">3 × 60 sec</div>
+          <div class="ex-name">Dead bugs</div><div class="ex-val">3 × 8 per side</div><div class="ex-val">3 × 12 per side</div><div class="ex-val">3 × 12 per side</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Safety rules -->
+    <div class="ref-card" style="margin-bottom:16px;">
+      <h3>Safety & Recovery</h3>
+      <div class="rule-item"><span class="rule-num">1.</span>Warm up before every run: 5 min easy walk/jog + hip circles, leg swings, ankle rotations.</div>
+      <div class="rule-item"><span class="rule-num">2.</span>Cool down after every run: 5 min easy jog → 5 min static stretching (quads, calves, hip flexors, hamstrings).</div>
+      <div class="rule-item"><span class="rule-num">3.</span>Ribs: if any rib discomfort, drop back to walk/run for a full week. Fractures take 12+ weeks to fully consolidate.</div>
+      <div class="rule-item"><span class="rule-num">4.</span>Pain vs fatigue: muscle tiredness is normal. Joint pain, sharp rib pain, or anything that alters your form = stop signal.</div>
+      <div class="rule-item"><span class="rule-num">5.</span>Sleep 7–9 hours. Adaptation happens during recovery, not during runs.</div>
+      <div class="rule-item"><span class="rule-num">6.</span>Fuel: carbs + protein within 30 min post-run (banana + yoghurt, toast + eggs).</div>
+      <div class="rule-item"><span class="rule-num">7.</span>If consistently tired or sore for 2–3 days, take an extra rest day. Do not try to catch up on missed sessions.</div>
+      <div class="rule-item"><span class="rule-num">8.</span>If Week 4 doesn't give 20–25 min comfortable continuous running, repeat Week 3 before progressing.</div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="ref-card">
+      <h3>Milestones</h3>
+      <div class="milestones-list" style="margin-top:8px;">
+        ${[
+          [4, '20–25 min continuous easy running without joint discomfort'],
+          [6, 'First steady-pace session — 10 min at tempo feels controlled'],
+          [8, 'Recovery week. Steady sessions manageable. Ribs fully settled.'],
+          [10, 'Tempo intervals at 8:15–8:30/km — first time at goal-adjacent pace'],
+          [12, 'Recovery week. Tempo work feels controlled, not survival mode.'],
+          [14, '5K-pace intervals — 5 min repeats at 8:00–8:15/km achievable'],
+          [16, 'Race or time trial — target sub-25 min 5K 🏁'],
+        ].map(([w, t]) => `<div class="milestone-row">
+          <div class="ms-week">Week ${w}</div>
+          <div class="ms-target">${t}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function updateProgress() {
+  const { done, total } = getTotalProgress();
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-text').textContent = `${done} / ${total} workouts completed`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+function renderAll() {
+  renderSidebar();
+  renderMain();
+}
+
+loadLogs();
+renderAll();
+</script>
+</body>
+</html>
