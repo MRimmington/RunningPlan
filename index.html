@@ -705,7 +705,7 @@ const WEEKS = {
     milestone: 'Milestone: first steady-pace session — 10 min at tempo should feel controlled.',
     workouts: [
       { day: 'Monday', session: '28 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 2 × 5 min steady + 5 min easy', detail: 'Steady = 8:15–8:45/km · first taste of harder effort' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 5 min steady + 5 min easy', detail: 'Steady = 5:08–5:26/km · first taste of harder effort' },
       { day: 'Friday', session: '30 min easy', detail: '' },
     ]
   },
@@ -714,7 +714,7 @@ const WEEKS = {
     phase: 2, recovery: false,
     workouts: [
       { day: 'Monday', session: '30 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 3 × 5 min steady + 5 min easy', detail: '2 min easy jog recovery between reps' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 5 min steady + 5 min easy', detail: '2 min easy jog recovery between reps · steady = 5:08–5:26/km' },
       { day: 'Friday', session: '33 min easy', detail: '' },
     ]
   },
@@ -733,17 +733,17 @@ const WEEKS = {
     phase: 3, recovery: false,
     workouts: [
       { day: 'Monday', session: '33 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 3 × 4 min tempo + 5 min easy', detail: '2 min easy jog recovery · tempo = 8:15–8:30/km' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 4 min tempo + 5 min easy', detail: '2 min easy jog recovery · tempo = 5:08–5:17/km' },
       { day: 'Friday', session: '35 min easy', detail: '' },
     ]
   },
   10: {
     title: 'Week 10', subtitle: 'Longer tempo blocks',
     phase: 3, recovery: false,
-    milestone: 'Milestone: tempo intervals at 8:15–8:30/km — first time at goal-adjacent pace.',
+    milestone: 'Milestone: tempo intervals at 5:08–5:17/km — first time at goal-adjacent pace.',
     workouts: [
       { day: 'Monday', session: '35 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 2 × 7 min tempo + 5 min easy', detail: '2 min jog recovery · tempo = 8:15–8:30/km' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 7 min tempo + 5 min easy', detail: '2 min jog recovery · tempo = 5:08–5:17/km' },
       { day: 'Friday', session: '38 min easy', detail: '' },
     ]
   },
@@ -752,7 +752,7 @@ const WEEKS = {
     phase: 3, recovery: false,
     workouts: [
       { day: 'Monday', session: '38 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 3 × 7 min tempo + 5 min easy', detail: 'Tempo = 8:15–8:30/km' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 7 min tempo + 5 min easy', detail: 'Tempo = 5:08–5:17/km' },
       { day: 'Friday', session: '40 min easy', detail: '' },
     ]
   },
@@ -771,17 +771,17 @@ const WEEKS = {
     phase: 4, recovery: false,
     workouts: [
       { day: 'Monday', session: '38 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 4 × 3 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 8:00–8:15/km · first time at goal pace' },
+      { day: 'Wednesday', session: '5 min easy + 4 × 3 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 4:58–5:08/km · first time at goal pace' },
       { day: 'Friday', session: '38 min easy', detail: '' },
     ]
   },
   14: {
     title: 'Week 14', subtitle: 'Extending race-pace reps',
     phase: 4, recovery: false,
-    milestone: 'Milestone: 5K-pace intervals — 5 min repeats at 8:00–8:15/km should be achievable.',
+    milestone: 'Milestone: 5K-pace intervals — 5 min repeats at 4:58–5:08/km should be achievable.',
     workouts: [
       { day: 'Monday', session: '40 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 3 × 5 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 8:00–8:15/km' },
+      { day: 'Wednesday', session: '5 min easy + 3 × 5 min at 5K pace + 5 min easy', detail: '2 min jog recovery · 5K pace = 4:58–5:08/km' },
       { day: 'Friday', session: '40 min easy', detail: '' },
     ]
   },
@@ -790,18 +790,18 @@ const WEEKS = {
     phase: 4, recovery: false,
     workouts: [
       { day: 'Monday', session: '38 min easy', detail: '' },
-      { day: 'Wednesday', session: '5 min easy + 2 × 8 min at 5K pace + 5 min easy', detail: '3 min jog recovery · 5K pace = 8:00–8:15/km' },
+      { day: 'Wednesday', session: '5 min easy + 2 × 8 min at 5K pace + 5 min easy', detail: '3 min jog recovery · 5K pace = 4:58–5:08/km' },
       { day: 'Friday', session: '30 min easy — taper begins', detail: 'Reduce load, protect freshness' },
     ]
   },
   16: {
     title: 'Week 16', subtitle: 'Race Week',
     phase: 4, recovery: true,
-    milestone: 'RACE WEEK — Target: 24:45 at 8:15/km or faster. You\'ve done the work.',
+    milestone: 'RACE WEEK — Target: 24:45 at 4:57/km or faster. You\'ve done the work.',
     workouts: [
       { day: 'Monday', session: '20 min easy + 4 × 30 sec at race pace', detail: 'Shake the legs out only' },
       { day: 'Wednesday', session: '15 min very easy jog', detail: 'Stay loose, save the legs' },
-      { day: 'Friday / Saturday', session: '5K Race or Time Trial', detail: 'Target: 24:45 at 8:15/km or faster 🏁' },
+      { day: 'Friday / Saturday', session: '5K Race or Time Trial', detail: 'Target: 24:45 at 4:57/km or faster 🏁' },
     ]
   },
 };
@@ -1021,21 +1021,21 @@ function renderReferenceHTML() {
             <div class="pace-name">Easy</div>
             <div class="pace-feel">Conversational — full sentences comfortable</div>
           </div>
-          <div class="pace-value">9:30–10:30/km</div>
+          <div class="pace-value">5:55–6:30/km</div>
         </div>
         <div class="pace-row">
           <div>
             <div class="pace-name">Tempo / Steady</div>
             <div class="pace-feel">Hard but controlled — words, not sentences</div>
           </div>
-          <div class="pace-value">8:15–8:45/km</div>
+          <div class="pace-value">5:08–5:26/km</div>
         </div>
         <div class="pace-row">
           <div>
             <div class="pace-name">5K Race Pace</div>
             <div class="pace-feel">Hard but sustainable for 25 min</div>
           </div>
-          <div class="pace-value">8:00–8:15/km</div>
+          <div class="pace-value">4:58–5:08/km</div>
         </div>
       </div>
 
@@ -1050,7 +1050,7 @@ function renderReferenceHTML() {
       <!-- Client profile -->
       <div class="ref-card">
         <h3>Your Profile</h3>
-        <div class="rule-item"><span class="rule-num">Goal</span>Sub-25 min 5K · target 24:45 at 8:15/km</div>
+        <div class="rule-item"><span class="rule-num">Goal</span>Sub-25 min 5K · target 24:45 at 4:57/km</div>
         <div class="rule-item"><span class="rule-num">Background</span>Somewhat active — soccer 1×/week, daily cycling</div>
         <div class="rule-item"><span class="rule-num">History</span>Best 5K: 22–23 min · no consistent running for 2–3 yrs</div>
         <div class="rule-item"><span class="rule-num">Injuries</span>Knee, ankle, hip — watch carefully; cleared post-rib fracture</div>
@@ -1118,9 +1118,9 @@ function renderReferenceHTML() {
           [4, '20–25 min continuous easy running without joint discomfort'],
           [6, 'First steady-pace session — 10 min at tempo feels controlled'],
           [8, 'Recovery week. Steady sessions manageable. Ribs fully settled.'],
-          [10, 'Tempo intervals at 8:15–8:30/km — first time at goal-adjacent pace'],
+          [10, 'Tempo intervals at 5:08–5:17/km — first time at goal-adjacent pace'],
           [12, 'Recovery week. Tempo work feels controlled, not survival mode.'],
-          [14, '5K-pace intervals — 5 min repeats at 8:00–8:15/km achievable'],
+          [14, '5K-pace intervals — 5 min repeats at 4:58–5:08/km achievable'],
           [16, 'Race or time trial — target sub-25 min 5K 🏁'],
         ].map(([w, t]) => `<div class="milestone-row">
           <div class="ms-week">Week ${w}</div>
